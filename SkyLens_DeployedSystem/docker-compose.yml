@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: .          # SkyLens_DeployedSystem/ — both backend/ and frontend/ are accessible
+      dockerfile: backend/Dockerfile
+    expose:
+      - "8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - SKYFUSE_MODEL_DIR=/app/SkyFuseNet   # overrides the relative path in nowcast.py
+    volumes:
+      # SkyFuseNet lives one level up from this docker-compose.yml
+      - ../SkyFuseNet:/app/SkyFuseNet:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s   # PyTorch model load takes ~30 s
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

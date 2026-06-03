@@ -1,0 +1,44 @@
+# ── SkyLens · Azure all-in-one image ─────────────────────────────────────────
+# Build context: AI_GP_233656_Code/
+# docker build -f Dockerfile.azure -t YOUR_USERNAME/skylens:latest .
+
+# ── Stage 1: build React SPA ──────────────────────────────────────────────────
+FROM node:20-alpine AS frontend-build
+WORKDIR /frontend
+COPY SkyLens_DeployedSystem/frontend/package.json \
+     SkyLens_DeployedSystem/frontend/package-lock.json* ./
+RUN npm install --legacy-peer-deps
+COPY SkyLens_DeployedSystem/frontend/ .
+RUN npm run build
+
+# ── Stage 2: Python backend ───────────────────────────────────────────────────
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglib2.0-0 libsm6 libxext6 libxrender-dev libgomp1 curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# ── Install CPU-only PyTorch first (saves ~1 GB vs the default CUDA wheel) ──
+RUN pip install --no-cache-dir \
+    "torch==2.1.2+cpu" \
+    "torchvision==0.16.2+cpu" \
+    --index-url https://download.pytorch.org/whl/cpu
+
+# ── Install remaining Python deps (skip torch/torchvision — already done) ───
+COPY SkyLens_DeployedSystem/backend/requirements.txt .
+RUN grep -vE "^torch|^torchvision" requirements.txt > requirements_rest.txt && \
+    pip install --no-cache-dir -r requirements_rest.txt
+
+# ── Application code ─────────────────────────────────────────────────────────
+COPY SkyLens_DeployedSystem/backend/ /app/backend/
+COPY --from=frontend-build /frontend/dist  /app/frontend/dist
+COPY SkyFuseNet/                           /app/SkyFuseNet/
+
+ENV SKYFUSE_MODEL_DIR=/app/SkyFuseNet
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /app/backend
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

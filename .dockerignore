@@ -1,0 +1,32 @@
+# Python caches
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.pytest_cache
+
+# Node
+SkyLens_DeployedSystem/frontend/node_modules
+SkyLens_DeployedSystem/frontend/dist
+
+# Git / IDE
+.git
+.gitignore
+**/.vscode
+**/.idea
+**/*.code-workspace
+
+# Jupyter notebooks (can be hundreds of MB with output cells)
+SkyFuseNet/*.ipynb
+SkyFuseNet/Figures
+
+# Existing local build artefacts
+SkyLens_DeployedSystem/backend/__pycache__
+SkyLens_DeployedSystem/backend/routers/__pycache__
+
+# Misc
+*.log
+*.tmp
+.env
+.DS_Store
+Thumbs.db

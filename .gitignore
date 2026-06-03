@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+
+# Model weights (large binary — download separately)
+**/*.pth
+**/*.pt
+**/*.pkl
+**/*.onnx
+
+# Design working files (not part of the public release)
+design_extracted/
+
+# Node
+node_modules/
+SkyLens_DeployedSystem/frontend/dist/
+.npm/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter notebook outputs
+SkyFuseNet/SkyFuseNet.ipynb
+
+# Docker / build artefacts
+*.log
+Dockerfile.azure.bak
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

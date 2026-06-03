@@ -1,0 +1,4 @@
+{
+  "log_transform": true,
+  "inverse": "expm1(unscale(x))"
+}
